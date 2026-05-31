@@ -5,11 +5,11 @@
  * 1. Go to Google Drive and create a new Google Sheet named "Damini Portfolio DB".
  * 2. Rename/create 4 tabs (Sheets) inside it:
  *    - "Feedbacks" (Columns in first row: id, name, role, message, rating, date, created_at)
- *    - "Messages"  (Columns in first row: id, name, email, phone, subject, message, date, created_at)
- *    - "Profile"   (Columns in first row: Key, Value)
+ *    - "Message Logs" (Columns in first row: id, name, email, phone, subject, message, date, created_at)
+ *    - "Profile Configuration" (Columns in first row: Key, Value)
  *      -> Under 'Key' column, add: role, expertise, experience, education, mission, projects, skills, personality.
  *      -> Under 'Value' column, enter the details you want the Chatbot to learn.
- *    - "FAQ"       (Columns in first row: question, answer)
+ *    - "FAQ Knowledge Base" (Columns in first row: question, answer)
  *      -> Add custom questions and answers (e.g. "pricing", "availability") that you want the Chatbot to answer.
  * 
  * 3. Click Extensions -> Apps Script.
@@ -42,7 +42,7 @@ function doGet(e) {
         }
       }
       
-      var profileSheet = sheet.getSheetByName('Profile');
+      var profileSheet = sheet.getSheetByName('Profile Configuration');
       var profile = {};
       if (profileSheet && profileSheet.getLastRow() > 1) {
         var data = profileSheet.getDataRange().getValues();
@@ -53,7 +53,7 @@ function doGet(e) {
         }
       }
       
-      var faqsSheet = sheet.getSheetByName('FAQ');
+      var faqsSheet = sheet.getSheetByName('FAQ Knowledge Base');
       var faqs = [];
       if (faqsSheet && faqsSheet.getLastRow() > 1) {
         var data = faqsSheet.getDataRange().getValues();
@@ -78,7 +78,7 @@ function doGet(e) {
     }
     
     if (action === 'getMessages') {
-      var messagesSheet = sheet.getSheetByName('Messages');
+      var messagesSheet = sheet.getSheetByName('Message Logs');
       var messages = [];
       if (messagesSheet && messagesSheet.getLastRow() > 1) {
         var data = messagesSheet.getDataRange().getValues();
@@ -129,7 +129,7 @@ function doPost(e) {
     }
     
     if (action === 'addMessage') {
-      var messagesSheet = sheet.getSheetByName('Messages') || sheet.insertSheet('Messages');
+      var messagesSheet = sheet.getSheetByName('Message Logs') || sheet.insertSheet('Message Logs');
       if (messagesSheet.getLastRow() === 0) {
         messagesSheet.appendRow(['id', 'name', 'email', 'phone', 'subject', 'message', 'date', 'created_at']);
       }
@@ -164,7 +164,7 @@ function doPost(e) {
     }
     
     if (action === 'deleteMessage') {
-      var messagesSheet = sheet.getSheetByName('Messages');
+      var messagesSheet = sheet.getSheetByName('Message Logs');
       if (messagesSheet) {
         var data = messagesSheet.getDataRange().getValues();
         for (var i = 1; i < data.length; i++) {

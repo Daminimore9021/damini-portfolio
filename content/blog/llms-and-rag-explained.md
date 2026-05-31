@@ -3,6 +3,7 @@ title: "LLMs & RAG Explained: How I Use Them to Build Smarter AI Workflows"
 date: "2026-03-05"
 excerpt: "A practical guide to Large Language Models and Retrieval-Augmented Generation — what they are, how they work together, and how I use them to build production AI workflows at NITI.AI."
 tags: ["LLM", "RAG", "AI", "Generative AI"]
+coverImage: "/images/blog/llm_rag_explained.png"
 ---
 
 # LLMs & RAG Explained: How I Use Them to Build Smarter AI Workflows

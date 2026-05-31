@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Send, MessageCircle, Heart, Star, Quote } from 'lucide-react';
+import { Send, MessageCircle, Heart, Star, Quote, Trash } from 'lucide-react';
 
 const StarRating = ({ count = 5 }) => (
     <div className="flex gap-1 mb-3">
@@ -10,54 +10,228 @@ const StarRating = ({ count = 5 }) => (
     </div>
 );
 
+const InteractiveStarRating = ({ rating, onChange }) => (
+    <div className="flex gap-2">
+        {[1, 2, 3, 4, 5].map((star) => (
+            <Star
+                key={star}
+                size={22}
+                fill={star <= rating ? "#f59e0b" : "transparent"}
+                className={`cursor-pointer transition-all ${star <= rating ? "text-amber-400" : "text-gray-600 hover:text-amber-400 hover:scale-110"}`}
+                onClick={() => onChange(star)}
+            />
+        ))}
+    </div>
+);
+
+const MOCK_FEEDBACKS = [
+    {
+        id: 'mock-1',
+        name: 'Sarah Jenkins',
+        role: 'Tech Lead at InnovateSoft',
+        message: 'Damini is an exceptional developer who brings both technical expertise and creative design to the table. The portfolio and dashboard interfaces she built exceeded our expectations.',
+        rating: 5,
+        date: '2026-05-28',
+        created_at: '2026-05-28T12:00:00.000Z'
+    },
+    {
+        id: 'mock-2',
+        name: 'Rajesh Kumar',
+        role: 'Founder & CEO',
+        message: 'Working with Damini was a seamless experience. She understood our requirements perfectly, communicated proactively, and delivered high-quality React components on time.',
+        rating: 5,
+        date: '2026-05-25',
+        created_at: '2026-05-25T14:30:00.000Z'
+    },
+    {
+        id: 'mock-3',
+        name: 'Emily Davis',
+        role: 'Product Manager',
+        message: 'The animations and responsiveness of the user interface she designed are outstanding. Highly recommended for any frontend development project!',
+        rating: 5,
+        date: '2026-05-22',
+        created_at: '2026-05-22T09:15:00.000Z'
+    }
+];
+
+const getOfflineFeedbacks = () => {
+    try {
+        const data = localStorage.getItem('offline_feedbacks');
+        return data ? JSON.parse(data) : [];
+    } catch (e) {
+        console.error('Error reading offline feedbacks', e);
+        return [];
+    }
+};
+
+const saveOfflineFeedback = (feedback) => {
+    try {
+        const current = getOfflineFeedbacks();
+        const updated = [feedback, ...current];
+        localStorage.setItem('offline_feedbacks', JSON.stringify(updated));
+    } catch (e) {
+        console.error('Error saving offline feedback', e);
+    }
+};
+
 const Feedback = () => {
     const [feedbacks, setFeedbacks] = useState([]);
-    const [formData, setFormData] = useState({ name: '', role: '', message: '' });
+    const [formData, setFormData] = useState({ name: '', role: '', message: '', rating: 5 });
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [status, setStatus] = useState('');
+    const [adminClicks, setAdminClicks] = useState(0);
+    const [isAdmin, setIsAdmin] = useState(false);
 
-    const seedFeedbacks = [
-        {
-            id: 'seed-1',
-            name: "Rahul Sharma",
-            role: "Full Stack Developer",
-            message: "Damini's workflow automation skills are top-notch. She helped me automate my lead generation process beautifully — 10x faster results!",
-            date: new Date().toLocaleDateString()
-        },
-        {
-            id: 'seed-2',
-            name: "Priya Varma",
-            role: "Product Manager",
-            message: "Extremely professional and tech-savvy. Her Student Management System project is quite impressive. Highly recommend her for any AI automation work.",
-            date: new Date().toLocaleDateString()
+    const handleAdminClick = () => {
+        const newClicks = adminClicks + 1;
+        setAdminClicks(newClicks);
+        if (newClicks >= 5) {
+            setIsAdmin(true);
+            setAdminClicks(0);
+            setStatus('Admin mode activated.');
+            setTimeout(() => setStatus(''), 3000);
         }
-    ];
+    };
+
+    const handleDelete = async (id) => {
+        if (!window.confirm("Are you sure you want to delete this feedback?")) return;
+        
+        if (id.toString().startsWith('mock-') || id.toString().startsWith('offline-')) {
+            if (id.toString().startsWith('offline-')) {
+                try {
+                    const current = getOfflineFeedbacks();
+                    const updated = current.filter(fb => fb.id !== id);
+                    localStorage.setItem('offline_feedbacks', JSON.stringify(updated));
+                } catch (e) {
+                    console.error('Error updating offline feedbacks', e);
+                }
+            }
+            setFeedbacks(prev => prev.filter(fb => fb.id !== id));
+            setStatus('Feedback deleted locally!');
+            setTimeout(() => setStatus(''), 3000);
+            return;
+        }
+
+        const backendUrl = import.meta.env.VITE_BACKEND_URL;
+        if (backendUrl) {
+            try {
+                const res = await fetch(backendUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    body: JSON.stringify({
+                        action: 'deleteFeedback',
+                        id: id
+                    })
+                });
+                const json = await res.json();
+                if (json.success) {
+                    setFeedbacks(prev => prev.filter(fb => fb.id !== id));
+                    setStatus('Feedback deleted successfully!');
+                    setTimeout(() => setStatus(''), 3000);
+                    return;
+                }
+            } catch (e) {
+                console.warn('Google Sheets delete failed:', e);
+            }
+        }
+    };
+
+    const fetchFeedbacks = async () => {
+        const backendUrl = import.meta.env.VITE_BACKEND_URL;
+        if (!backendUrl) {
+            return { success: false, error: 'No backend URL configured' };
+        }
+        try {
+            const res = await fetch(`${backendUrl}?action=getData`);
+            const json = await res.json();
+            if (json.success && json.feedbacks) {
+                return { success: true, data: json.feedbacks };
+            }
+            return { success: false, error: 'Failed to fetch data' };
+        } catch (error) {
+            console.warn('Fetch feedbacks failed, using offline mode:', error);
+            return { success: false, error };
+        }
+    };
 
     useEffect(() => {
-        const saved = JSON.parse(localStorage.getItem('damini_feedbacks') || '[]');
-        setFeedbacks(saved.length === 0 ? seedFeedbacks : saved);
-        if (saved.length === 0) localStorage.setItem('damini_feedbacks', JSON.stringify(seedFeedbacks));
+        const loadData = async () => {
+            const res = await fetchFeedbacks();
+            const localOffline = getOfflineFeedbacks();
+            
+            if (res.success && res.data) {
+                setFeedbacks([...localOffline, ...res.data]);
+            } else {
+                setFeedbacks([...localOffline, ...MOCK_FEEDBACKS]);
+            }
+        };
+
+        loadData();
     }, []);
 
-    const handleSubmit = (e) => {
+    const handleSubmit = async (e) => {
         e.preventDefault();
         if (!formData.name || !formData.message) return;
         setIsSubmitting(true);
+        
         const newFeedback = {
-            id: Date.now().toString(),
-            ...formData,
+            name: formData.name,
             role: formData.role || 'Visitor',
+            message: formData.message,
+            rating: formData.rating,
             date: new Date().toLocaleDateString()
         };
-        setTimeout(() => {
-            const updated = [newFeedback, ...feedbacks];
-            setFeedbacks(updated);
-            localStorage.setItem('damini_feedbacks', JSON.stringify(updated));
-            setFormData({ name: '', role: '', message: '' });
+
+        const saveLocalFeedback = () => {
+            const offlineItem = {
+                ...newFeedback,
+                id: 'offline-' + Math.random().toString(36).substr(2, 9),
+                created_at: new Date().toISOString()
+            };
+            saveOfflineFeedback(offlineItem);
+            setFeedbacks(prev => [offlineItem, ...prev]);
+            setFormData({ name: '', role: '', message: '', rating: 5 });
+            setStatus('Feedback shared live (locally) ❤️');
             setIsSubmitting(false);
-            setStatus('Feedback shared! Thank you ❤️');
             setTimeout(() => setStatus(''), 3000);
-        }, 800);
+        };
+
+        const backendUrl = import.meta.env.VITE_BACKEND_URL;
+        if (!backendUrl) {
+            saveLocalFeedback();
+            return;
+        }
+
+        try {
+            const res = await fetch(backendUrl, {
+                method: 'POST',
+                headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                body: JSON.stringify({
+                    action: 'addFeedback',
+                    ...newFeedback
+                })
+            });
+            const json = await res.json();
+            if (json.success) {
+                const createdItem = {
+                    ...newFeedback,
+                    id: json.id,
+                    created_at: new Date().toISOString()
+                };
+                setFeedbacks(prev => [createdItem, ...prev]);
+                setFormData({ name: '', role: '', message: '', rating: 5 });
+                setStatus('Feedback shared live! Thank you ❤️');
+                setIsSubmitting(false);
+            } else {
+                console.warn('Backend responded with error, saving locally');
+                saveLocalFeedback();
+            }
+        } catch (err) {
+            console.error('Insert error:', err);
+            saveLocalFeedback();
+        }
+
+        setTimeout(() => setStatus(''), 3000);
     };
 
     // Gradient colors for avatar
@@ -80,7 +254,11 @@ const Feedback = () => {
                     viewport={{ once: true }}
                 >
                     <p className="text-sm font-semibold tracking-widest uppercase mb-2" style={{ color: '#a855f7' }}>✦ Kind Words</p>
-                    <h2 className="text-5xl md:text-6xl font-bold font-display mb-6" style={{ color: 'var(--text-primary)' }}>
+                    <h2 
+                        className="text-5xl md:text-6xl font-bold font-display mb-6 select-none cursor-default" 
+                        style={{ color: 'var(--text-primary)' }}
+                        onClick={handleAdminClick}
+                    >
                         Wall of <span className="text-gradient">Love</span>
                     </h2>
                     <p className="max-w-2xl mx-auto text-lg" style={{ color: 'var(--text-secondary)' }}>
@@ -125,6 +303,11 @@ const Feedback = () => {
                                 />
                             </div>
                         ))}
+
+                        <div className="space-y-1.5 pb-2">
+                            <label className="text-xs font-semibold ml-1 tracking-wide" style={{ color: 'var(--text-secondary)' }}>Rating</label>
+                            <InteractiveStarRating rating={formData.rating} onChange={(val) => setFormData({ ...formData, rating: val })} />
+                        </div>
 
                         <div className="space-y-1.5">
                             <label className="text-xs font-semibold ml-1 tracking-wide" style={{ color: 'var(--text-secondary)' }}>Your Message</label>
@@ -195,8 +378,19 @@ const Feedback = () => {
                                 <div className="absolute inset-0 rounded-3xl opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none"
                                     style={{ background: 'linear-gradient(125deg, transparent 30%, rgba(0,240,255,0.03) 50%, transparent 70%)' }} />
 
+                                {/* Delete Button for Admin */}
+                                {isAdmin && (
+                                    <button 
+                                        onClick={() => handleDelete(fb.id)}
+                                        className="absolute top-4 right-10 z-20 text-red-500/50 hover:text-red-500 transition-colors bg-red-500/10 p-2 rounded-full cursor-pointer"
+                                        title="Delete Review"
+                                    >
+                                        <Trash size={16} />
+                                    </button>
+                                )}
+
                                 {/* Stars */}
-                                <StarRating />
+                                <StarRating count={fb.rating || 5} />
 
                                 {/* Quote */}
                                 <p

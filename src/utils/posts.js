@@ -48,6 +48,7 @@ export function getAllPosts() {
             title: data.title || slug,
             date: data.date || '',
             excerpt: data.excerpt || '',
+            coverImage: data.coverImage || null,
             tags: Array.isArray(data.tags) ? data.tags : [],
         };
     });

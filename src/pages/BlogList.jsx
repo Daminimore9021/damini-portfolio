@@ -10,7 +10,7 @@ const BlogList = () => {
     const posts = getAllPosts();
 
     return (
-        <div className="min-h-screen" style={{ background: 'var(--bg-primary)' }}>
+        <div className="min-h-screen" style={{ background: 'var(--bg-color)' }}>
             <BackgroundAnimation />
 
             {/* Blog Navbar */}

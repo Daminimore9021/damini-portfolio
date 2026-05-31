@@ -90,7 +90,6 @@ const BackgroundAnimation = () => (
             background: 'linear-gradient(90deg, transparent, rgba(0,240,255,0.25), rgba(168,85,247,0.25), transparent)',
             animation: 'aurora 8s ease-in-out infinite',
             willChange: 'transform, opacity',
-            filter: 'blur(1px)',
         }} />
         <div style={{
             position: 'absolute',
@@ -101,7 +100,6 @@ const BackgroundAnimation = () => (
             background: 'linear-gradient(90deg, transparent, rgba(168,85,247,0.2), rgba(0,240,255,0.2), transparent)',
             animation: 'aurora 11s ease-in-out infinite reverse',
             willChange: 'transform, opacity',
-            filter: 'blur(1px)',
         }} />
 
         {/* Subtle grid overlay */}

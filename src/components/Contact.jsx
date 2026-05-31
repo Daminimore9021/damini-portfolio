@@ -1,25 +1,224 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Mail, Phone, MapPin, MessageSquare, Send, CheckCircle } from 'lucide-react';
+import { Mail, Phone, MapPin, MessageSquare, Send, CheckCircle, Trash, X, Calendar } from 'lucide-react';
+
+const getOfflineMessages = () => {
+    try {
+        const data = localStorage.getItem('offline_messages');
+        return data ? JSON.parse(data) : [];
+    } catch (e) {
+        console.error('Error reading offline messages', e);
+        return [];
+    }
+};
+
+const saveOfflineMessage = (msg) => {
+    try {
+        const current = getOfflineMessages();
+        const updated = [msg, ...current];
+        localStorage.setItem('offline_messages', JSON.stringify(updated));
+    } catch (e) {
+        console.error('Error saving offline message', e);
+    }
+};
 
 const Contact = () => {
     const [status, setStatus] = useState('');
     const [isSubmitting, setIsSubmitting] = useState(false);
+    const [formData, setFormData] = useState({
+        name: '',
+        email: '',
+        phone: '',
+        subject: '',
+        message: ''
+    });
 
-    const handleSubmit = (e) => {
+    // Admin Mode States
+    const [adminClicks, setAdminClicks] = useState(0);
+    const [isAdmin, setIsAdmin] = useState(false);
+    const [showInbox, setShowInbox] = useState(false);
+    const [receivedMessages, setReceivedMessages] = useState([]);
+
+    const handleAdminTrigger = () => {
+        const newCount = adminClicks + 1;
+        setAdminClicks(newCount);
+        if (newCount >= 5) {
+            setIsAdmin(true);
+            setAdminClicks(0);
+            fetchMessages();
+            setStatus('admin_active');
+            setTimeout(() => setStatus(''), 3000);
+        }
+    };
+
+    const fetchMessages = async () => {
+        const localOffline = getOfflineMessages();
+        const backendUrl = import.meta.env.VITE_BACKEND_URL;
+        if (!backendUrl) {
+            setReceivedMessages(localOffline);
+            return;
+        }
+        try {
+            const res = await fetch(`${backendUrl}?action=getMessages`);
+            const json = await res.json();
+            if (json.success && json.messages) {
+                setReceivedMessages([...localOffline, ...json.messages]);
+            } else {
+                setReceivedMessages(localOffline);
+            }
+        } catch (err) {
+            console.warn('Fetch messages failed, using offline storage:', err);
+            setReceivedMessages(localOffline);
+        }
+    };
+
+    const deleteMessage = async (id) => {
+        if (!window.confirm("Delete this message permanently?")) return;
+        
+        if (id.toString().startsWith('offline-')) {
+            try {
+                const current = getOfflineMessages();
+                const updated = current.filter(m => m.id !== id);
+                localStorage.setItem('offline_messages', JSON.stringify(updated));
+                setReceivedMessages(prev => prev.filter(m => m.id !== id));
+            } catch (e) {
+                console.error('Error deleting offline message', e);
+            }
+            return;
+        }
+
+        const backendUrl = import.meta.env.VITE_BACKEND_URL;
+        if (backendUrl && id.toString().startsWith('msg-')) {
+            try {
+                const res = await fetch(backendUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    body: JSON.stringify({
+                        action: 'deleteMessage',
+                        id: id
+                    })
+                });
+                const json = await res.json();
+                if (json.success) {
+                    setReceivedMessages(prev => prev.filter(m => m.id !== id));
+                    return;
+                }
+            } catch (e) {
+                console.warn('Google Sheets delete message failed:', e);
+            }
+        }
+    };
+
+    const handleSubmit = async (e) => {
         e.preventDefault();
         setIsSubmitting(true);
-        // Simulate API call
-        setTimeout(() => {
-            setIsSubmitting(false);
+        
+        const messageData = {
+            ...formData,
+            created_at: new Date().toISOString()
+        };
+
+        const saveLocalMessage = () => {
+            const offlineItem = {
+                ...messageData,
+                id: 'offline-' + Math.random().toString(36).substr(2, 9),
+            };
+            saveOfflineMessage(offlineItem);
             setStatus('success');
+            setFormData({ name: '', email: '', phone: '', subject: '', message: '' });
             setTimeout(() => setStatus(''), 5000);
-            e.target.reset();
-        }, 1500);
+            setIsSubmitting(false);
+        };
+
+        const backendUrl = import.meta.env.VITE_BACKEND_URL;
+        if (!backendUrl) {
+            saveLocalMessage();
+            return;
+        }
+
+        try {
+            const res = await fetch(backendUrl, {
+                method: 'POST',
+                headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                body: JSON.stringify({
+                    action: 'addMessage',
+                    ...formData
+                })
+            });
+            const json = await res.json();
+            if (json.success) {
+                setStatus('success');
+                setFormData({ name: '', email: '', phone: '', subject: '', message: '' });
+                setTimeout(() => setStatus(''), 5000);
+                setIsSubmitting(false);
+            } else {
+                console.warn('Backend responded with error, saving locally');
+                saveLocalMessage();
+            }
+        } catch (err) {
+            console.warn('Google Sheets insert failed, saving message locally:', err);
+            saveLocalMessage();
+        }
     };
 
     return (
-        <section id="contact" className="py-24 px-6 max-w-7xl mx-auto">
+        <section id="contact" className="py-24 px-6 max-w-7xl mx-auto relative">
+            
+            {/* Admin Inbox Overlay */}
+            <AnimatePresence>
+                {showInbox && (
+                    <motion.div 
+                        initial={{ opacity: 0, scale: 0.95 }}
+                        animate={{ opacity: 1, scale: 1 }}
+                        exit={{ opacity: 0, scale: 0.95 }}
+                        className="fixed inset-0 z-[100] bg-black/80 backdrop-blur-xl p-6 md:p-12 overflow-y-auto"
+                    >
+                        <div className="max-w-4xl mx-auto">
+                            <div className="flex justify-between items-center mb-10">
+                                <div>
+                                    <h2 className="text-3xl font-bold font-display text-white">Admin Inbox</h2>
+                                    <p className="text-gray-400 mt-1">{receivedMessages.length} Messages received</p>
+                                </div>
+                                <button 
+                                    onClick={() => setShowInbox(false)}
+                                    className="p-3 rounded-full bg-white/10 hover:bg-white/20 transition-all text-white"
+                                >
+                                    <X size={24} />
+                                </button>
+                            </div>
+
+                            <div className="space-y-6">
+                                {receivedMessages.map((msg) => (
+                                    <div key={msg.id} className="glass-card p-6 rounded-3xl border border-white/5 relative group">
+                                        <button 
+                                            onClick={() => deleteMessage(msg.id)}
+                                            className="absolute top-6 right-6 p-2 text-red-500/50 hover:text-red-500 hover:bg-red-500/10 rounded-xl transition-all"
+                                        >
+                                            <Trash size={18} />
+                                        </button>
+                                        <div className="flex flex-wrap gap-4 mb-4 text-xs font-mono uppercase tracking-widest text-[#10b981]">
+                                            <span className="flex items-center gap-1.5"><Calendar size={12} /> {new Date(msg.created_at).toLocaleDateString()}</span>
+                                            <span className="opacity-40">|</span>
+                                            <span>Subject: {msg.subject || 'No Subject'}</span>
+                                        </div>
+                                        <div className="mb-4">
+                                            <h4 className="text-xl font-bold text-white">{msg.name}</h4>
+                                            <p className="text-sm text-gray-400">{msg.email} {msg.phone && `• ${msg.phone}`}</p>
+                                        </div>
+                                        <p className="text-gray-300 leading-relaxed bg-white/5 p-5 rounded-2xl border border-white/5">{msg.message}</p>
+                                    </div>
+                                ))}
+                                {receivedMessages.length === 0 && (
+                                    <div className="text-center py-20 text-gray-500 border-2 border-dashed border-white/5 rounded-3xl">
+                                        <p>No messages in the inbox yet.</p>
+                                    </div>
+                                )}
+                            </div>
+                        </div>
+                    </motion.div>
+                )}
+            </AnimatePresence>
+
             <motion.div
                 initial={{ opacity: 0, y: 20 }}
                 whileInView={{ opacity: 1, y: 0 }}
@@ -27,7 +226,11 @@ const Contact = () => {
                 className="text-center mb-16"
             >
                 <p className="text-sm font-semibold tracking-widest uppercase mb-2" style={{ color: '#10b981' }}>✦ Say Hello</p>
-                <h2 className="text-5xl md:text-6xl font-bold font-display mb-6" style={{ color: 'var(--text-primary)' }}>
+                <h2 
+                    className="text-5xl md:text-6xl font-bold font-display mb-6 select-none cursor-default" 
+                    style={{ color: 'var(--text-primary)' }}
+                    onClick={handleAdminTrigger}
+                >
                     Get in <span className="text-gradient">Touch</span>
                 </h2>
                 <p className="max-w-2xl mx-auto text-lg leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
@@ -44,7 +247,18 @@ const Contact = () => {
                     className="flex flex-col gap-8"
                 >
                     <h3 className="text-2xl font-bold mb-2 font-display" style={{ color: 'var(--text-primary)' }}>Contact Information</h3>
-                    <div className="glass-card rounded-[2rem] p-10 border space-y-10 flex-grow">
+                    <div className="glass-card rounded-[2rem] p-10 border space-y-10 flex-grow relative overflow-hidden">
+                        
+                        {/* Inbox Toggle (Only appears after secret trigger) */}
+                        {isAdmin && (
+                            <button 
+                                onClick={() => { fetchMessages(); setShowInbox(true); }}
+                                className="absolute top-6 right-6 px-4 py-2 bg-[#10b981]/10 border border-[#10b981]/30 text-[#10b981] rounded-full text-xs font-bold hover:bg-[#10b981]/20 transition-all animate-pulse"
+                            >
+                                Open Inbox 📥
+                            </button>
+                        )}
+
                         <div className="flex items-start gap-6 group">
                             <div className="p-4 rounded-2xl transition-all" style={{ background: 'rgba(0, 240, 255, 0.08)', border: '1px solid rgba(0, 240, 255, 0.2)', color: '#00f0ff' }}>
                                 <Mail size={22} />
@@ -109,6 +323,8 @@ const Contact = () => {
                                 <input
                                     type="text"
                                     required
+                                    value={formData.name}
+                                    onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                                     placeholder="Your name"
                                     className="w-full bg-white/5 border rounded-2xl px-6 py-4 neon-input"
                                     style={{ color: 'var(--text-primary)', borderColor: 'var(--border-color)' }}
@@ -119,6 +335,8 @@ const Contact = () => {
                                 <input
                                     type="email"
                                     required
+                                    value={formData.email}
+                                    onChange={(e) => setFormData({ ...formData, email: e.target.value })}
                                     placeholder="your@email.com"
                                     className="w-full bg-white/5 border rounded-2xl px-6 py-4 neon-input"
                                     style={{ color: 'var(--text-primary)', borderColor: 'var(--border-color)' }}
@@ -130,6 +348,8 @@ const Contact = () => {
                             <label className="text-xs font-semibold ml-2 tracking-wide" style={{ color: 'var(--text-secondary)' }}>Mobile Number</label>
                             <input
                                 type="tel"
+                                value={formData.phone}
+                                onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
                                 placeholder="Your number"
                                 className="w-full bg-white/5 border rounded-2xl px-6 py-4 neon-input"
                                 style={{ color: 'var(--text-primary)', borderColor: 'var(--border-color)' }}
@@ -140,6 +360,8 @@ const Contact = () => {
                             <label className="text-xs font-semibold ml-2 tracking-wide" style={{ color: 'var(--text-secondary)' }}>Subject</label>
                             <input
                                 type="text"
+                                value={formData.subject}
+                                onChange={(e) => setFormData({ ...formData, subject: e.target.value })}
                                 placeholder="Project inquiry"
                                 className="w-full bg-white/5 border rounded-2xl px-6 py-4 neon-input"
                                 style={{ color: 'var(--text-primary)', borderColor: 'var(--border-color)' }}
@@ -151,6 +373,8 @@ const Contact = () => {
                             <textarea
                                 required
                                 rows="5"
+                                value={formData.message}
+                                onChange={(e) => setFormData({ ...formData, message: e.target.value })}
                                 placeholder="Tell me about your project..."
                                 className="w-full bg-white/5 border rounded-2xl px-6 py-4 neon-input resize-none"
                                 style={{ color: 'var(--text-primary)', borderColor: 'var(--border-color)' }}
@@ -168,16 +392,28 @@ const Contact = () => {
                         </button>
 
                         <AnimatePresence>
-                            {status === 'success' && (
+                            {(status === 'success' || status === 'admin_active') && (
                                 <motion.div
                                     initial={{ opacity: 0, scale: 0.9 }}
                                     animate={{ opacity: 1, scale: 1 }}
                                     exit={{ opacity: 0 }}
                                     className="absolute inset-0 bg-background/95 backdrop-blur-md flex flex-col items-center justify-center gap-4 z-20"
                                 >
-                                    <CheckCircle size={60} className="text-emerald-400" />
-                                    <h4 className="text-2xl font-bold">Message Sent!</h4>
-                                    <p className="text-gray-400">I'll get back to you personally very soon.</p>
+                                    {status === 'success' ? (
+                                        <>
+                                            <CheckCircle size={60} className="text-emerald-400" />
+                                            <h4 className="text-2xl font-bold">Message Sent!</h4>
+                                            <p className="text-gray-400">I'll get back to you personally very soon.</p>
+                                        </>
+                                    ) : (
+                                        <>
+                                            <div className="w-16 h-16 rounded-full bg-emerald-400/20 flex items-center justify-center border border-emerald-400/40">
+                                                <X size={32} className="text-emerald-400" />
+                                            </div>
+                                            <h4 className="text-2xl font-bold">Admin Mode</h4>
+                                            <p className="text-gray-400 text-sm">Secret inbox enabled in Contact Info.</p>
+                                        </>
+                                    )}
                                 </motion.div>
                             )}
                         </AnimatePresence>

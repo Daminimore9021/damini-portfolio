@@ -3,6 +3,7 @@ title: "Top 5 No-Code Automation Tools I Use Daily"
 date: "2026-03-01"
 excerpt: "A hands-on comparison of Make.com, n8n, Pucho.ai, Lindy.ai, and Activepieces for building AI-powered workflows — with real pros, cons, and use cases."
 tags: ["No-Code", "Make.com", "n8n", "Pucho.ai", "Tools"]
+coverImage: "/images/blog/top_nocode_tools.png"
 ---
 
 # Top 5 No-Code Automation Tools I Use Daily

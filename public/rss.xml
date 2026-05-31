@@ -6,7 +6,7 @@
     <description>Thoughts on AI automation, RAG systems, and no-code tools by Damini More.</description>
     <language>en-us</language>
     <atom:link href="https://damini-portfolio-xi.vercel.app/rss.xml" rel="self" type="application/rss+xml"/>
-    <lastBuildDate>Fri, 27 Feb 2026 16:16:58 GMT</lastBuildDate>
+    <lastBuildDate>Sun, 31 May 2026 17:49:21 GMT</lastBuildDate>
   <item>
     <title><![CDATA[LangChain, LangGraph & LlamaIndex: The AI Developer Toolkit Explained]]></title>
     <link>https://damini-portfolio-xi.vercel.app/blog/langchain-langgraph-llamaindex</link>
@@ -20,6 +20,20 @@
     <guid>https://damini-portfolio-xi.vercel.app/blog/agentic-ai-and-ai-agents</guid>
     <pubDate>Sun, 08 Mar 2026 00:00:00 GMT</pubDate>
     <description><![CDATA[What are AI agents and agentic AI? How do they differ from simple LLM calls? A practical breakdown of autonomous AI systems, multi-agent pipelines, and generative AI automation in real workflows.]]></description>
+  </item>
+  <item>
+    <title><![CDATA[The Future of AI Agents in Web Development]]></title>
+    <link>https://damini-portfolio-xi.vercel.app/blog/future-of-ai</link>
+    <guid>https://damini-portfolio-xi.vercel.app/blog/future-of-ai</guid>
+    <pubDate>Sun, 08 Mar 2026 00:00:00 GMT</pubDate>
+    <description><![CDATA[Exploring how LLMs and agentic workflows are changing the way we build software forever.]]></description>
+  </item>
+  <item>
+    <title><![CDATA[Building an Interactive Avatar with React & Three.js]]></title>
+    <link>https://damini-portfolio-xi.vercel.app/blog/interactive-avatar</link>
+    <guid>https://damini-portfolio-xi.vercel.app/blog/interactive-avatar</guid>
+    <pubDate>Thu, 05 Mar 2026 00:00:00 GMT</pubDate>
+    <description><![CDATA[Learn how to integrate a 3D animated avatar in your React application for a more engaging user experience.]]></description>
   </item>
   <item>
     <title><![CDATA[LLMs & RAG Explained: How I Use Them to Build Smarter AI Workflows]]></title>

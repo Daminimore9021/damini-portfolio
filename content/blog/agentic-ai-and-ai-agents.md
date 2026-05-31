@@ -3,6 +3,7 @@ title: "Agentic AI & AI Agents: The Future of Workflow Automation"
 date: "2026-03-08"
 excerpt: "What are AI agents and agentic AI? How do they differ from simple LLM calls? A practical breakdown of autonomous AI systems, multi-agent pipelines, and generative AI automation in real workflows."
 tags: ["AI Agents", "Agentic AI", "Generative AI", "Automation", "LLM"]
+coverImage: "/images/blog/agentic_ai_automation.png"
 ---
 
 # Agentic AI & AI Agents: The Future of Workflow Automation

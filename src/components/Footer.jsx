@@ -16,13 +16,13 @@ const socialLinks = [
     },
     {
         name: 'Instagram',
-        href: 'https://www.instagram.com/YOUR_INSTAGRAM', // replace with actual
+        href: 'https://www.instagram.com/damini.diaries9021/',
         icon: <FaInstagram size={18} />,
         color: 'hover:text-[#E1306C] hover:border-[#E1306C]/40',
     },
     {
         name: 'Twitter',
-        href: 'https://twitter.com/YOUR_TWITTER', // replace with actual
+        href: 'https://x.com/damini29245',
         icon: <FaTwitter size={18} />,
         color: 'hover:text-[#1DA1F2] hover:border-[#1DA1F2]/40',
     },
@@ -68,9 +68,6 @@ const Footer = () => {
                 {/* Bottom text */}
                 <div className="text-center text-xs space-y-1" style={{ color: 'var(--text-secondary)' }}>
                     <p>© {new Date().getFullYear()} Damini Dimension. All rights reserved.</p>
-                    <p className="flex items-center justify-center gap-1.5">
-                        Made with <span className="text-red-500">❤</span> using <span className="text-cyan-400">React</span> & <span className="text-purple-400">Tailwind</span>
-                    </p>
                 </div>
             </div>
         </footer>

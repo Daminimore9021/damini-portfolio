@@ -30,7 +30,7 @@ const BlogPost = () => {
 
     if (!post) {
         return (
-            <div className="min-h-screen flex flex-col items-center justify-center gap-6" style={{ background: 'var(--bg-primary)' }}>
+            <div className="min-h-screen flex flex-col items-center justify-center gap-6" style={{ background: 'var(--bg-color)' }}>
                 <h1 className="text-4xl font-bold" style={{ color: 'var(--text-primary)' }}>Post not found</h1>
                 <Link to="/blog" className="flex items-center gap-2 px-6 py-3 rounded-xl font-semibold text-white" style={{ background: 'linear-gradient(135deg, #00f0ff, #a855f7)' }}>
                     <ArrowLeft size={16} /> Back to Blog
@@ -42,7 +42,7 @@ const BlogPost = () => {
     const accentColor = tagColors[post.tags?.[0]] || tagColors.default;
 
     return (
-        <div className="min-h-screen" style={{ background: 'var(--bg-primary)' }}>
+        <div className="min-h-screen" style={{ background: 'var(--bg-color)' }}>
             <BackgroundAnimation />
 
             {/* Nav */}

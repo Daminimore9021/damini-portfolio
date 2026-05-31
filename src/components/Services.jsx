@@ -41,7 +41,7 @@ const workflowStages = [
     },
 ];
 
-const techPills = ["Next.js", "TypeScript", "Framer Motion", "Pucho.ai", "n8n", "Make.com", "LLMs", "RAG"];
+const techPills = ["Python", "SQL", "HTML", "CSS", "JS", "TypeScript", "React", "Pucho.ai", "n8n", "Make.com", "LLMs", "RAG"];
 
 const Services = () => {
     const [activeStep, setActiveStep] = useState(null);

@@ -3,6 +3,7 @@ title: "How I Built 400+ AI Workflows with RAG & No-Code Tools"
 date: "2026-02-27"
 excerpt: "Lessons from automating CRM, email, and productivity pipelines at NITI.AI using Pucho.ai, LLMs, RAG, and agentic systems."
 tags: ["AI", "RAG", "No-Code", "Pucho.ai", "Automation"]
+coverImage: "/images/blog/400_workflows.png"
 ---
 
 # How I Built 400+ AI Workflows with RAG & No-Code Tools

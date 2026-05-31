@@ -1,7 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { MessageSquare, X, Send, User, Bot, Loader2 } from 'lucide-react';
-import ReactMarkdown from 'react-markdown';
 
 const GEMINI_API_KEY = import.meta.env.VITE_GEMINI_API_KEY;
 
@@ -33,13 +32,68 @@ Instructions:
 5. Keep responses concise, smart, and "efficiently simple".
 `;
 
+const parseBold = (text) => {
+    const parts = text.split(/(\*\*.*?\*\*)/g);
+    return parts.map((part, i) => {
+        if (part.startsWith('**') && part.endsWith('**')) {
+            return <strong key={i} className="font-bold">{part.slice(2, -2)}</strong>;
+        }
+        return part;
+    });
+};
+
+const renderMessageContent = (content) => {
+    if (!content) return null;
+    const lines = content.split('\n');
+    return (
+        <div className="markdown-content space-y-1">
+            {lines.map((line, idx) => {
+                const trimmed = line.trim();
+                
+                // Bullet items
+                if (trimmed.startsWith('- ') || trimmed.startsWith('* ')) {
+                    return (
+                        <li key={idx} className="list-disc list-inside ml-2 text-xs md:text-sm">
+                            {parseBold(trimmed.substring(2))}
+                        </li>
+                    );
+                }
+                
+                // Numbered list
+                const matchNumbered = trimmed.match(/^\d+\.\s(.*)/);
+                if (matchNumbered) {
+                    return (
+                        <li key={idx} className="list-decimal list-inside ml-2 text-xs md:text-sm">
+                            {parseBold(matchNumbered[1])}
+                        </li>
+                    );
+                }
+                
+                // Headers
+                if (trimmed.startsWith('### ')) {
+                    return <h4 key={idx} className="font-bold text-sm mt-1">{parseBold(trimmed.substring(4))}</h4>;
+                }
+                if (trimmed.startsWith('## ')) {
+                    return <h3 key={idx} className="font-bold text-base mt-2">{parseBold(trimmed.substring(3))}</h3>;
+                }
+                if (trimmed.startsWith('# ')) {
+                    return <h2 key={idx} className="font-bold text-lg mt-3">{parseBold(trimmed.substring(2))}</h2>;
+                }
+                
+                return <p key={idx} className="min-h-[1em]">{parseBold(line)}</p>;
+            })}
+        </div>
+    );
+};
+
 const Chatbot = () => {
     const [isOpen, setIsOpen] = useState(false);
     const [messages, setMessages] = useState([
-        { role: 'bot', content: 'Hi! I\'m Aira, Damini\'s digital avatar. Feel free to ask me anything about her skills or projects!' }
+        { role: 'bot', content: 'Hi! I\'m Aira, Damini\'s digital avatar. I\'ve analyzed her live portfolio in real-time! Feel free to ask me anything about her skills, experience, or projects.' }
     ]);
     const [input, setInput] = useState('');
     const [isLoading, setIsLoading] = useState(false);
+    const [sheetContext, setSheetContext] = useState(null);
     const messagesEndRef = useRef(null);
 
     const scrollToBottom = () => {
@@ -49,6 +103,91 @@ const Chatbot = () => {
     useEffect(() => {
         scrollToBottom();
     }, [messages]);
+
+    useEffect(() => {
+        const fetchContext = async () => {
+            const backendUrl = import.meta.env.VITE_BACKEND_URL;
+            if (!backendUrl) return;
+            try {
+                const res = await fetch(`${backendUrl}?action=getData`);
+                const json = await res.json();
+                if (json.success) {
+                    setSheetContext(json);
+                }
+            } catch (e) {
+                console.warn("Failed to fetch chatbot context from Google Sheet, using default context:", e);
+            }
+        };
+        fetchContext();
+    }, []);
+
+    const getLivePageContent = () => {
+        const sections = ['about-me', 'experience', 'education', 'portfolio', 'services', 'contact'];
+        let pageContent = '';
+        
+        sections.forEach(id => {
+            const el = document.getElementById(id);
+            if (el) {
+                // Clean up spacing and format text
+                const rawText = el.innerText || el.textContent || '';
+                const text = rawText
+                    .split('\n')
+                    .map(line => line.trim())
+                    .filter(line => line.length > 0)
+                    .join('\n');
+                pageContent += `\n\n--- SECTION: ${id.toUpperCase()} ---\n${text}`;
+            }
+        });
+        
+        return pageContent;
+    };
+
+    const getDynamicContext = () => {
+        let context = sheetContext ? '' : DAMINI_CONTEXT;
+
+        if (sheetContext) {
+            const { profile, faqs } = sheetContext;
+            context = `You are Aira, the AI Assistant for 'Damini Dimension'. Your goal is to represent Damini More professionally to potential clients and recruiters.
+Damini is an AI Workflow Automation Architect and Developer.
+
+Key Details about Damini:`;
+
+            if (profile) {
+                if (profile.role) context += `\n- Current Role: ${profile.role}`;
+                if (profile.expertise) context += `\n- Expertise: ${profile.expertise}`;
+                if (profile.experience) context += `\n- Experience: ${profile.experience}`;
+                if (profile.education) context += `\n- Education: ${profile.education}`;
+                if (profile.mission) context += `\n- Brand Mission: ${profile.mission}`;
+                if (profile.projects) context += `\n- Key Projects: ${profile.projects}`;
+                if (profile.skills) context += `\n- Skills: ${profile.skills}`;
+                if (profile.personality) context += `\n- Personality: ${profile.personality}`;
+            } else {
+                context += `\n- Expertise: AI Workflow Automation, AI Agents, LLMs, RAG.`;
+            }
+
+            if (faqs && faqs.length > 0) {
+                context += `\n\nCustom FAQ/Knowledge Base:\nHere are specific answers to questions recruiters or clients might ask:`;
+                faqs.forEach(item => {
+                    context += `\nQ: ${item.question}\nA: ${item.answer}`;
+                });
+            }
+
+            context += `\n\nInstructions:
+1. Speak as Damini's digital twin/avatar.
+2. Keep responses concise, smart, and "efficiently simple".
+3. Answer questions based on the details and FAQ provided above. If asked about something not in the context, respond politely in her professional tone.`;
+        }
+
+        // Add real-time page scrape context
+        const liveContent = getLivePageContent();
+        if (liveContent) {
+            context += `\n\n=== LIVE PORTFOLIO PAGE CONTENT (REAL-TIME SCAN) ===\nThis is the actual live text currently rendered on Damini's portfolio page. Use this data as the source of truth to answer questions about her:`;
+            context += liveContent;
+            context += `\n\n======================================================`;
+        }
+
+        return context;
+    };
 
     const handleSendMessage = async (e) => {
         e.preventDefault();
@@ -68,6 +207,7 @@ const Chatbot = () => {
         const callGemini = async (modelName) => {
             const controller = new AbortController();
             const timeoutId = setTimeout(() => controller.abort(), 12000);
+            const dynamicContext = getDynamicContext();
 
             try {
                 const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${GEMINI_API_KEY}`, {
@@ -76,14 +216,14 @@ const Chatbot = () => {
                     signal: controller.signal,
                     body: JSON.stringify({
                         contents: [
-                            { role: 'user', parts: [{ text: DAMINI_CONTEXT }] },
+                            { role: 'user', parts: [{ text: dynamicContext }] },
                             ...messages.map(msg => ({
                                 role: msg.role === 'user' ? 'user' : 'model',
                                 parts: [{ text: msg.content }]
                             })),
                             { role: 'user', parts: [{ text: input }] }
                         ],
-                        generationConfig: { temperature: 0.7, maxOutputTokens: 500 }
+                        generationConfig: { temperature: 0.7, maxOutputTokens: 2000 }
                     })
                 });
 
@@ -180,9 +320,7 @@ const Chatbot = () => {
                                         {msg.role === 'user' ? (
                                             msg.content
                                         ) : (
-                                            <ReactMarkdown className="markdown-content">
-                                                {msg.content}
-                                            </ReactMarkdown>
+                                            renderMessageContent(msg.content)
                                         )}
                                     </div>
                                 </div>

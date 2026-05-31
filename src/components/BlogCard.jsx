@@ -40,6 +40,18 @@ const BlogCard = ({ post, index }) => {
             {/* Accent top bar */}
             <div className="h-1 w-full" style={{ background: `linear-gradient(to right, ${accentColor}, ${accentColor}40)` }} />
 
+            {/* Cover Image */}
+            {post.coverImage && (
+                <div className="w-full h-48 overflow-hidden relative">
+                    <img
+                        src={post.coverImage}
+                        alt={post.title}
+                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                    />
+                    <div className="absolute inset-0" style={{ background: `linear-gradient(to bottom, transparent 60%, var(--bg-color) 100%)` }} />
+                </div>
+            )}
+
             <div className="p-7 flex flex-col flex-1 gap-4">
                 {/* Tags */}
                 {post.tags?.length > 0 && (

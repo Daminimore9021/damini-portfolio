@@ -196,31 +196,11 @@ const About = () => {
                         — maximum impact, minimum complexity.
                     </p>
 
-                    {/* Stats */}
-                    <div className="flex gap-6 pt-4">
-                        {[
-                            { value: '400+', label: 'Workflows Built', color: '#00f0ff' },
-                            { value: 'BBA-CA', label: 'Class of 2025', color: '#a855f7' },
-                            { value: '2+', label: 'Years in AI', color: '#10b981' },
-                        ].map((stat, i) => (
-                            <div key={i} className="flex flex-col items-start">
-                                <motion.span
-                                    initial={{ opacity: 0, y: 10 }}
-                                    whileInView={{ opacity: 1, y: 0 }}
-                                    transition={{ delay: i * 0.15 }}
-                                    viewport={{ once: true }}
-                                    className="text-2xl md:text-3xl font-bold font-display"
-                                    style={{ color: stat.color, textShadow: `0 0 20px ${stat.color}60` }}
-                                >
-                                    {stat.value}
-                                </motion.span>
-                                <span className="text-[10px] uppercase tracking-widest opacity-50"
-                                    style={{ color: 'var(--text-secondary)' }}>
-                                    {stat.label}
-                                </span>
-                            </div>
-                        ))}
-                    </div>
+                    <p className="text-lg leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
+                        Beyond the tech world, I'm a passionate content creator. I share my daily life, experiences, and journey through vlogs on <a href="https://www.instagram.com/damini.diaries9021/" target="_blank" rel="noopener noreferrer" className="text-pink-400 font-medium cursor-pointer hover:underline">Instagram</a>, which keeps my creativity fueled and helps me connect with an amazing community!
+                    </p>
+
+
                 </motion.div>
             </div>
 

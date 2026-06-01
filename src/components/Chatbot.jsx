@@ -271,14 +271,14 @@ Key Details about Damini:`;
     };
 
     return (
-        <div className="fixed bottom-6 right-6 z-[100]">
+        <div className="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-[100]">
             <AnimatePresence>
                 {isOpen && (
                     <motion.div
                         initial={{ opacity: 0, y: 20, scale: 0.95 }}
                         animate={{ opacity: 1, y: 0, scale: 1 }}
                         exit={{ opacity: 0, y: 20, scale: 0.95 }}
-                        className="glass-card mb-4 w-[350px] md:w-[400px] h-[500px] rounded-3xl flex flex-col overflow-hidden shadow-2xl border transition-all"
+                        className="glass-card mb-4 w-[calc(100vw-32px)] sm:w-[350px] md:w-[400px] h-[450px] sm:h-[500px] rounded-3xl flex flex-col overflow-hidden shadow-2xl border transition-all"
                         style={{ borderColor: 'var(--border-color)' }}
                     >
                         {/* Header */}

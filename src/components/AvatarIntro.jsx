@@ -1,10 +1,12 @@
-import React, { useRef, useState } from 'react';
+import React, { useRef, useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
+import { Volume2, VolumeX } from 'lucide-react';
 import avatarVideo from '../../my-image/damini-dimenssion.mp4';
 
 const AvatarIntro = ({ onComplete }) => {
     const [phase, setPhase] = useState('enter'); // enter → exit → done
     const [progress, setProgress] = useState(0);
+    const [isMuted, setIsMuted] = useState(true);
     const videoRef = useRef(null);
 
     // Sync progress bar with actual video playback
@@ -21,6 +23,51 @@ const AvatarIntro = ({ onComplete }) => {
         setTimeout(() => {
             onComplete();
         }, 700); // wait for fade-out animation
+    };
+
+    useEffect(() => {
+        const timer = setTimeout(() => {
+            if (phase === 'enter') {
+                console.warn("Safety timeout triggered: auto-skipping intro video.");
+                handleEnded();
+            }
+        }, 18000);
+        return () => clearTimeout(timer);
+    }, [phase]);
+
+    // Autoplay logic with audio detection
+    useEffect(() => {
+        const vid = videoRef.current;
+        if (!vid) return;
+
+        // Try playing unmuted first
+        vid.muted = false;
+        setIsMuted(false);
+
+        const handlePlayAttempt = async () => {
+            try {
+                await vid.play();
+                console.log("Autoplay unmuted succeeded!");
+            } catch (err) {
+                console.warn("Autoplay with audio blocked. Fallback to muted...");
+                vid.muted = true;
+                setIsMuted(true);
+                try {
+                    await vid.play();
+                } catch (muteErr) {
+                    console.error("Muted playback failed:", muteErr);
+                }
+            }
+        };
+
+        handlePlayAttempt();
+    }, []);
+
+    const toggleMute = () => {
+        const vid = videoRef.current;
+        if (!vid) return;
+        vid.muted = !vid.muted;
+        setIsMuted(vid.muted);
     };
 
     return (
@@ -102,11 +149,10 @@ const AvatarIntro = ({ onComplete }) => {
                             <video
                                 ref={videoRef}
                                 src={avatarVideo}
-                                autoPlay
-                                muted
                                 playsInline
                                 onTimeUpdate={handleTimeUpdate}
                                 onEnded={handleEnded}
+                                onError={handleEnded}
                                 style={{
                                     position: 'relative',
                                     zIndex: 1,
@@ -118,15 +164,81 @@ const AvatarIntro = ({ onComplete }) => {
                                     boxShadow: '0 0 40px rgba(6,182,212,0.3), 0 0 80px rgba(139,92,246,0.15)',
                                 }}
                             />
+                            {/* Mute/Unmute toggle button */}
+                            <button
+                                onClick={toggleMute}
+                                style={{
+                                    position: 'absolute',
+                                    bottom: '10px',
+                                    right: '10px',
+                                    zIndex: 2,
+                                    width: '36px',
+                                    height: '36px',
+                                    borderRadius: '50%',
+                                    background: 'rgba(15, 15, 26, 0.85)',
+                                    border: '1px solid rgba(255, 255, 255, 0.2)',
+                                    display: 'flex',
+                                    alignItems: 'center',
+                                    justifyContent: 'center',
+                                    color: '#00f0ff',
+                                    cursor: 'pointer',
+                                    boxShadow: '0 4px 12px rgba(0,240,255,0.15)',
+                                    transition: 'all 0.2s ease',
+                                }}
+                                onMouseEnter={e => {
+                                    e.currentTarget.style.transform = 'scale(1.1)';
+                                    e.currentTarget.style.background = 'rgba(15, 15, 26, 0.95)';
+                                }}
+                                onMouseLeave={e => {
+                                    e.currentTarget.style.transform = 'scale(1)';
+                                    e.currentTarget.style.background = 'rgba(15, 15, 26, 0.85)';
+                                }}
+                                title={isMuted ? "Unmute Audio" : "Mute Audio"}
+                            >
+                                {isMuted ? <VolumeX size={16} /> : <Volume2 size={16} />}
+                            </button>
                         </div>
                     </motion.div>
+
+                    {/* Skip Button */}
+                    <button
+                        onClick={handleEnded}
+                        style={{
+                            position: 'absolute',
+                            top: '24px',
+                            right: '24px',
+                            padding: '8px 16px',
+                            background: 'rgba(255, 255, 255, 0.08)',
+                            border: '1px solid rgba(255, 255, 255, 0.15)',
+                            borderRadius: '9999px',
+                            fontSize: '0.75rem',
+                            fontWeight: 600,
+                            color: 'rgba(255, 255, 255, 0.8)',
+                            cursor: 'pointer',
+                            zIndex: 10,
+                            backdropFilter: 'blur(4px)',
+                            transition: 'background 0.2s',
+                        }}
+                        onMouseEnter={e => e.currentTarget.style.background = 'rgba(255, 255, 255, 0.15)'}
+                        onMouseLeave={e => e.currentTarget.style.background = 'rgba(255, 255, 255, 0.08)'}
+                    >
+                        Skip Intro
+                    </button>
 
                     {/* Text */}
                     <motion.div
                         initial={{ opacity: 0, y: 30 }}
                         animate={{ opacity: 1, y: 0 }}
                         transition={{ delay: 0.4, duration: 0.6 }}
-                        style={{ marginTop: '28px', textAlign: 'center', zIndex: 1 }}
+                        style={{
+                            marginTop: '28px',
+                            textAlign: 'center',
+                            zIndex: 1,
+                            width: '100%',
+                            maxWidth: '100%',
+                            padding: '0 24px',
+                            boxSizing: 'border-box',
+                        }}
                     >
                         <h1 style={{
                             fontSize: '1.8rem',

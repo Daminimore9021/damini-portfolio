@@ -56,9 +56,9 @@ const EduCard = ({ edu, index }) => {
             className="relative pl-16 md:pl-24 group"
         >
             {/* Pulsing dot */}
-            <div className="absolute left-[13px] md:left-[24px] top-9">
+            <div className="absolute left-6 md:left-10 -translate-x-1/2 top-9 w-5 h-5">
                 <div
-                    className="w-5 h-5 rounded-full border-2 border-white z-10 relative flex items-center justify-center"
+                    className="w-full h-full rounded-full border-2 border-white z-10 relative flex items-center justify-center"
                     style={{ backgroundColor: edu.accent, boxShadow: `0 0 14px ${edu.glow}` }}
                 >
                     <span className="text-[8px]">{edu.emoji}</span>
@@ -162,7 +162,7 @@ const Education = () => {
                     whileInView={{ scaleY: 1 }}
                     transition={{ duration: 1.2, ease: 'easeOut' }}
                     viewport={{ once: true }}
-                    className="absolute left-5 md:left-7 top-0 bottom-0 w-[2px] origin-top"
+                    className="absolute left-6 md:left-10 top-0 bottom-0 w-[2px] -translate-x-1/2 origin-top"
                     style={{
                         background: 'linear-gradient(to bottom, #00f0ff, #a855f7, #3b82f6)',
                         boxShadow: '0 0 8px rgba(0, 240, 255, 0.3)',

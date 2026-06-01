@@ -73,7 +73,7 @@ const Experience = () => {
                     whileInView={{ scaleY: 1 }}
                     transition={{ duration: 1.2, ease: 'easeOut' }}
                     viewport={{ once: true }}
-                    className="absolute left-4 md:left-8 top-0 bottom-0 w-[2px] origin-top"
+                    className="absolute left-6 md:left-12 top-0 bottom-0 w-[2px] -translate-x-1/2 origin-top"
                     style={{
                         background: 'linear-gradient(to bottom, transparent, #00f0ff 20%, #a855f7 80%, transparent)',
                         boxShadow: '0 0 8px rgba(0, 240, 255, 0.4)',
@@ -91,9 +91,9 @@ const Experience = () => {
                             className="relative pl-12 md:pl-24 group"
                         >
                             {/* Pulsing neon dot */}
-                            <div className="absolute left-[9px] md:left-[25px] top-10">
+                            <div className="absolute left-6 md:left-12 -translate-x-1/2 top-10 w-4 h-4">
                                 <div
-                                    className="w-4 h-4 rounded-full border-2 border-white z-10 relative"
+                                    className="w-full h-full rounded-full border-2 border-white z-10 relative"
                                     style={{ backgroundColor: exp.color, boxShadow: `0 0 12px ${exp.color}` }}
                                 />
                                 <div

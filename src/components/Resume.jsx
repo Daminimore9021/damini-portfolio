@@ -37,7 +37,7 @@ const Resume = ({ isOpen, onClose }) => {
                                 animate={{ scale: 1, opacity: 1, y: 0 }}
                                 exit={{ scale: 0.92, opacity: 0, y: 16 }}
                                 transition={{ duration: 0.18 }}
-                                className="relative z-10 w-full max-w-3xl rounded-[2.5rem] p-12 text-center overflow-hidden"
+                                className="relative z-10 w-full max-w-3xl rounded-3xl md:rounded-[2.5rem] p-6 sm:p-12 text-center overflow-hidden"
                                 style={{
                                     background: '#13131f',
                                     border: '1px solid rgba(255,255,255,0.1)',
@@ -58,7 +58,7 @@ const Resume = ({ isOpen, onClose }) => {
                                     <FileText className="w-10 h-10" style={{ color: 'var(--text-primary)' }} />
                                 </div>
 
-                                <h2 className="text-5xl md:text-6xl font-bold font-display mb-6" style={{ color: 'var(--text-primary)' }}>
+                                <h2 className="text-4xl sm:text-5xl md:text-6xl font-bold font-display mb-6" style={{ color: 'var(--text-primary)' }}>
                                     My <span className="text-gradient opacity-80">Resume</span>
                                 </h2>
 
@@ -133,10 +133,16 @@ const Resume = ({ isOpen, onClose }) => {
                                 </div>
 
                                 {/* PDF */}
-                                <div className="flex-grow overflow-hidden p-4">
+                                <div className="flex-grow overflow-hidden p-4 flex flex-col">
+                                    <div className="block md:hidden text-center p-3 bg-white/5 border border-white/10 rounded-xl mb-3 text-xs" style={{ color: 'var(--text-secondary)' }}>
+                                        PDF Previews may not render on some mobile browsers. If not visible, please{' '}
+                                        <a href={resumeUrl} download="Damini_More_Resume.pdf" className="text-neon-teal font-semibold hover:underline">
+                                            Download directly
+                                        </a>.
+                                    </div>
                                     <iframe
                                         src={`${resumeUrl}#toolbar=0`}
-                                        className="w-full h-full rounded-xl"
+                                        className="w-full flex-grow rounded-xl"
                                         style={{ border: 'none' }}
                                         title="Resume Preview"
                                     />

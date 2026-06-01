@@ -141,7 +141,7 @@ const About = () => {
                     className="relative group"
                 >
                     {/* Glow ring behind photo */}
-                    <div className="absolute -inset-6 rounded-[3rem] opacity-40 group-hover:opacity-70 transition-opacity duration-700 blur-2xl"
+                    <div className="absolute -inset-4 sm:-inset-6 rounded-[3rem] opacity-40 group-hover:opacity-70 transition-opacity duration-700 blur-2xl"
                         style={{ background: 'linear-gradient(135deg, rgba(0,240,255,0.3), rgba(168,85,247,0.3))' }} />
                     <img
                         src={daminiImg}

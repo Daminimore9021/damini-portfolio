@@ -150,6 +150,16 @@ const Navbar = ({ onResumeClick }) => {
                                     {link.name}
                                 </a>
                             ))}
+                            <button
+                                onClick={() => {
+                                    onResumeClick();
+                                    setIsOpen(false);
+                                }}
+                                className="opacity-70 hover:opacity-100 hover:text-neon-teal py-2 text-left cursor-pointer font-medium"
+                                style={{ color: 'var(--text-primary)' }}
+                            >
+                                Resume
+                            </button>
                             <Link
                                 to="/blog"
                                 onClick={() => setIsOpen(false)}

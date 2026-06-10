@@ -241,7 +241,7 @@ Key Details about Damini:`;
         };
 
         // Try the most stable alias first
-        const modelPool = ['gemini-flash-latest', 'gemini-2.0-flash', 'gemini-pro-latest'];
+        const modelPool = ['gemini-1.5-flash', 'gemini-2.0-flash', 'gemini-1.5-pro'];
         let success = false;
         let lastError = "";
 
@@ -256,7 +256,8 @@ Key Details about Damini:`;
             } catch (error) {
                 console.warn(`Model ${model} failed:`, error.message);
                 lastError = error.message;
-                if (error.message === "QUOTA") {
+                const errStr = error.message.toLowerCase();
+                if (error.message === "QUOTA" || errStr.includes("quota") || errStr.includes("rate limit") || errStr.includes("exhausted") || errStr.includes("429")) {
                     setMessages(prev => [...prev, { role: 'bot', content: "Aira is at its free limit! 1 minute chill kijiye, phir se baat karte hain. ✨" }]);
                     success = true;
                     break;

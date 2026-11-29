@@ -58,7 +58,7 @@ const projects = [
             { label: "JavaScript", cls: "badge-js" },
         ],
         github: "https://github.com/Daminimore9021/personal-expense-tracker.git",
-        live: null,
+        live: "https://personal-expense-tracker-amber-three.vercel.app/",
         accent: "#f59e0b",
     },
 ];
@@ -158,19 +158,41 @@ const ProjectCard = ({ project, index }) => (
                         Source Code
                     </a>
                 )}
-                <button
-                    disabled
-                    className="flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold border transition-all cursor-not-allowed"
-                    style={{
-                        borderColor: 'var(--border-color)',
-                        color: 'var(--text-secondary)',
-                        opacity: 0.45,
-                    }}
-                    title="Live demo coming soon"
-                >
-                    <ExternalLink size={14} />
-                    Live Demo
-                </button>
+                {project.live ? (
+                    <a
+                        href={project.live}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold border transition-all hover:scale-105"
+                        style={{
+                            borderColor: `${project.accent}80`,
+                            color: '#ffffff',
+                            background: `linear-gradient(135deg, ${project.accent}40, ${project.accent}20)`,
+                        }}
+                        onMouseEnter={e => {
+                            e.currentTarget.style.boxShadow = `0 0 20px ${project.accent}50`;
+                        }}
+                        onMouseLeave={e => {
+                            e.currentTarget.style.boxShadow = 'none';
+                        }}
+                    >
+                        <ExternalLink size={14} />
+                        Live Demo
+                    </a>
+                ) : (
+                    <button
+                        disabled
+                        className="flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold border transition-all cursor-not-allowed opacity-45"
+                        style={{
+                            borderColor: 'var(--border-color)',
+                            color: 'var(--text-secondary)',
+                        }}
+                        title="Live demo coming soon"
+                    >
+                        <ExternalLink size={14} />
+                        Live Demo
+                    </button>
+                )}
             </div>
         </div>
     </motion.div>

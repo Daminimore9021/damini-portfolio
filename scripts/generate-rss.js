@@ -10,7 +10,7 @@ import { fileURLToPath } from 'url';
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const BLOG_DIR = join(__dirname, '../content/blog');
 const OUTPUT = join(__dirname, '../public/rss.xml');
-const SITE_URL = 'https://damini-portfolio-xi.vercel.app';
+const SITE_URL = 'https://damini-portfolio-main.vercel.app';
 
 /**
  * Browser-safe YAML frontmatter parser — handles both LF and CRLF line endings.

@@ -346,6 +346,12 @@ body {
   color: var(--text-primary);
   font-family: var(--font-body);
   overflow-x: hidden;
+}
+
+/* Decorative glows are wider than phones; clip them so mobile never side-scrolls */
+html,
+body {
+  overflow-x: clip;
   transition: background-color 0.3s ease, color 0.3s ease;
 }
 
@@ -613,6 +619,30 @@ html.dark body::before {
   background: rgba(189, 52, 254, 0.1);
   border-color: rgba(189, 52, 254, 0.35);
   color: #bd34fe;
+}
+
+.badge-ai {
+  background: rgba(236, 72, 153, 0.12);
+  border-color: rgba(236, 72, 153, 0.4);
+  color: #f472b6;
+}
+
+.badge-supabase {
+  background: rgba(62, 207, 142, 0.12);
+  border-color: rgba(62, 207, 142, 0.4);
+  color: #3ecf8e;
+}
+
+.badge-sheets {
+  background: rgba(15, 157, 88, 0.12);
+  border-color: rgba(15, 157, 88, 0.4);
+  color: #22c55e;
+}
+
+.badge-chart {
+  background: rgba(255, 99, 132, 0.1);
+  border-color: rgba(255, 99, 132, 0.35);
+  color: #ff6384;
 }
 
 .badge-default {

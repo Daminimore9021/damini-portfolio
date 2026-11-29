@@ -1,8 +1,9 @@
 import React, { useEffect, useRef } from 'react';
 import { motion } from 'framer-motion';
 import { TypeAnimation } from 'react-type-animation';
-import { ChevronDown } from 'lucide-react';
-import daminiImg from '../assets/images/damini.jpeg';
+import { ChevronDown, Download } from 'lucide-react';
+import daminiImg from '../assets/images/damini-headshot.jpg';
+import { liveCount } from '../data/projects';
 
 /* ─── AI Particle Canvas ─────────────────────── */
 const AIParticles = () => {
@@ -117,7 +118,7 @@ const Hero = () => {
                     initial={{ opacity: 0, scale: 0.7 }}
                     animate={{ opacity: 1, scale: 1 }}
                     transition={{ duration: 0.9, ease: 'easeOut' }}
-                    className="mb-8 inline-block"
+                    className="mb-6 inline-block"
                 >
                     <div className="relative inline-block">
                         {/* Outer spinning gradient ring */}
@@ -145,6 +146,15 @@ const Hero = () => {
                         </div>
                     </div>
                 </motion.div>
+
+                {/* Availability */}
+                <div className="flex justify-center mb-4">
+                    <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold border"
+                        style={{ color: '#34d399', borderColor: 'rgba(16,185,129,0.4)', background: 'rgba(16,185,129,0.1)' }}>
+                        <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+                        Open to AI automation & full-stack roles
+                    </span>
+                </div>
 
                 {/* Name */}
                 <motion.h1
@@ -180,7 +190,7 @@ const Hero = () => {
                     initial={{ opacity: 0 }}
                     animate={{ opacity: 1 }}
                     transition={{ delay: 0.8 }}
-                    className="text-xl md:text-2xl font-light mb-3 h-8"
+                    className="text-lg md:text-2xl font-light mb-3 min-h-[3.5rem] md:min-h-0 md:h-8"
                     style={{ color: 'var(--text-secondary)' }}
                 >
                     <TypeAnimation
@@ -202,15 +212,25 @@ const Hero = () => {
                 </motion.div>
 
                 {/* Tagline */}
-                <motion.p
-                    initial={{ opacity: 0 }}
-                    animate={{ opacity: 1 }}
+                {/* Proof points — what a recruiter should remember in 5 seconds */}
+                <motion.div
+                    initial={{ opacity: 0, y: 12 }}
+                    animate={{ opacity: 1, y: 0 }}
                     transition={{ delay: 1.0 }}
-                    className="text-sm md:text-base italic mb-10 tracking-wide"
-                    style={{ color: 'rgba(0, 240, 255, 0.7)' }}
+                    className="flex flex-wrap justify-center gap-2 sm:gap-3 mt-4 mb-10"
                 >
-                    ✦ Architecting Intelligent AI Workflows for Modern Efficiency ✦
-                </motion.p>
+                    {[
+                        ['400+', 'AI workflows in production'],
+                        ['1+ yr', 'at NITI AI · Pucho.ai'],
+                        [String(liveCount), 'live apps shipped'],
+                    ].map(([n, l]) => (
+                        <div key={l} className="flex items-baseline gap-2 px-4 py-2 rounded-xl border backdrop-blur-sm"
+                            style={{ borderColor: 'var(--border-color)', background: 'rgba(255,255,255,0.03)' }}>
+                            <span className="text-lg font-bold font-display text-gradient">{n}</span>
+                            <span className="text-xs sm:text-sm" style={{ color: 'var(--text-secondary)' }}>{l}</span>
+                        </div>
+                    ))}
+                </motion.div>
 
                 {/* CTA Buttons */}
                 <motion.div
@@ -243,6 +263,14 @@ const Hero = () => {
                     >
                         Get in Touch
                     </a>
+                    <a
+                        href="/resume/resume.pdf"
+                        download="Damini-More-Resume.pdf"
+                        className="inline-flex items-center justify-center gap-2 px-8 py-4 rounded-full font-bold transition-all border hover:scale-105"
+                        style={{ borderColor: 'rgba(0, 240, 255, 0.35)', color: '#00f0ff', background: 'rgba(0, 240, 255, 0.06)' }}
+                    >
+                        <Download size={18} /> Resume
+                    </a>
                 </motion.div>
             </div>
 
@@ -250,7 +278,7 @@ const Hero = () => {
             <motion.div
                 animate={{ y: [0, 8, 0] }}
                 transition={{ repeat: Infinity, duration: 1.8, ease: 'easeInOut' }}
-                className="absolute bottom-10 left-1/2 -translate-x-1/2 flex flex-col items-center gap-1 cursor-pointer"
+                className="absolute bottom-10 left-1/2 -translate-x-1/2 hidden [@media(min-height:940px)]:flex flex-col items-center gap-1 cursor-pointer"
                 onClick={() => document.getElementById('about-me')?.scrollIntoView({ behavior: 'smooth' })}
             >
                 <span className="text-[10px] tracking-[0.25em] uppercase" style={{ color: 'rgba(255,255,255,0.3)' }}>Scroll</span>

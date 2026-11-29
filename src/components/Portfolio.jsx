@@ -1,254 +1,205 @@
 import React from 'react';
 import { motion } from 'framer-motion';
-import { Github, ExternalLink, Trophy } from 'lucide-react';
+import { Github, ExternalLink, Sparkles, CheckCircle2, MousePointerClick, KeyRound, Lock, Code2 } from 'lucide-react';
+import { featured, more, allProjects, liveCount } from '../data/projects';
 
-const projects = [
-    {
-        id: 1,
-        title: "Student Management System",
-        image: "https://images.unsplash.com/photo-1509062522246-3755977927d7?auto=format&fit=crop&q=80&w=800",
-        desc: "A high-performance student management system designed for seamless data handling and administrative efficiency in academic institutions.",
-        tags: [
-            { label: "React", cls: "badge-react" },
-            { label: "Vite", cls: "badge-vite" },
-            { label: "Node.js", cls: "badge-node" },
-        ],
-        github: "https://github.com/Daminimore9021",
-        live: null,
-        accent: "#61dbfb",
-    },
-    {
-        id: 2,
-        title: "Habit Tracker",
-        image: "https://images.unsplash.com/photo-1484480974693-6ca0a78fb36b?auto=format&fit=crop&q=80&w=800",
-        desc: "Full-featured productivity app with daily planning, routines, AI-powered assistant, and seamless user experience for building better habits.",
-        tags: [
-            { label: "Next.js", cls: "badge-next" },
-            { label: "TypeScript", cls: "badge-ts" },
-            { label: "Prisma", cls: "badge-prisma" },
-            { label: "Tailwind", cls: "badge-tailwind" },
-        ],
-        github: "https://github.com/Daminimore9021/Habit-Tracker.git",
-        live: null,
-        accent: "#a855f7",
-    },
-    {
-        id: 3,
-        title: "Car Pooling Platform",
-        image: "https://images.unsplash.com/photo-1449965408869-eaa3f722e40d?auto=format&fit=crop&q=80&w=800",
-        desc: "Comprehensive car rental & pooling management system designed to reduce costs and environmental impact with concurrent ride request handling.",
-        tags: [
-            { label: "PHP", cls: "badge-php" },
-            { label: "MySQL", cls: "badge-mysql" },
-            { label: "JavaScript", cls: "badge-js" },
-            { label: "CSS", cls: "badge-css" },
-        ],
-        github: "https://github.com/Daminimore9021/Car-Pooling.git",
-        live: null,
-        accent: "#10b981",
-    },
-    {
-        id: 4,
-        title: "Personal Expense Tracker",
-        image: "https://images.unsplash.com/photo-1579621970563-ebec7560ff3e?auto=format&fit=crop&q=80&w=800",
-        desc: "Intuitive daily expense management app with budget tracking, category analytics, and 100% data persistence via optimized LocalStorage.",
-        tags: [
-            { label: "HTML", cls: "badge-html" },
-            { label: "CSS", cls: "badge-css" },
-            { label: "JavaScript", cls: "badge-js" },
-        ],
-        github: "https://github.com/Daminimore9021/personal-expense-tracker.git",
-        live: "https://personal-expense-tracker-amber-three.vercel.app/",
-        accent: "#f59e0b",
-    },
-];
+/* Tech name -> badge colour class (see .badge-* in index.css) */
+const BADGE = {
+    'React': 'badge-react', 'Next.js': 'badge-next', 'TypeScript': 'badge-ts', 'JavaScript': 'badge-js',
+    'HTML': 'badge-html', 'CSS': 'badge-css', 'Vite': 'badge-vite', 'Tailwind': 'badge-tailwind',
+    'Prisma': 'badge-prisma', 'PHP': 'badge-php', 'MySQL': 'badge-mysql', 'Node.js': 'badge-node',
+    'Gemini AI': 'badge-ai', 'AI': 'badge-ai', 'Supabase': 'badge-supabase', 'PostgreSQL': 'badge-ts',
+    'Google Sheets': 'badge-sheets', 'Apps Script': 'badge-sheets', 'Recharts': 'badge-chart',
+    'Chart.js': 'badge-chart', 'React Router': 'badge-react',
+};
 
-const ProjectCard = ({ project, index }) => (
-    <motion.div
-        initial={{ opacity: 0, y: 30 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        transition={{ delay: index * 0.1, duration: 0.5 }}
-        viewport={{ once: true }}
-        whileHover={{ y: -6, scale: 1.01 }}
-        className="glass-card rounded-2xl overflow-hidden border flex flex-col h-full group transition-all duration-300"
-        style={{ borderColor: 'var(--border-color)' }}
-        onMouseEnter={e => {
-            e.currentTarget.style.borderColor = `${project.accent}40`;
-            e.currentTarget.style.boxShadow = `0 0 35px ${project.accent}20, 0 20px 40px rgba(0,0,0,0.3)`;
-        }}
-        onMouseLeave={e => {
-            e.currentTarget.style.borderColor = 'var(--border-color)';
-            e.currentTarget.style.boxShadow = '';
-        }}
-    >
-        {/* Image */}
-        <div className="relative h-52 overflow-hidden">
-            <img
-                src={project.image}
-                alt={project.title}
-                className="w-full h-full object-cover transition-transform duration-600 group-hover:scale-110"
-            />
-            {/* Color overlay on hover */}
-            <div
-                className="absolute inset-0 opacity-0 group-hover:opacity-30 transition-opacity duration-400"
-                style={{ background: `linear-gradient(135deg, ${project.accent}60, transparent)` }}
-            />
-            {/* Gradient fade to card */}
-            <div className="absolute inset-0 bg-gradient-to-t from-[var(--card-bg)] via-transparent to-transparent opacity-60" />
-            {/* Accent top bar */}
-            <div
-                className="absolute top-0 left-0 right-0 h-0.5"
-                style={{ background: `linear-gradient(to right, ${project.accent}, transparent)` }}
-            />
+const Tag = ({ label }) => <span className={`neon-badge ${BADGE[label] || 'badge-default'}`}>{label}</span>;
+
+const STATUS = {
+    live: { label: 'LIVE', color: '#34d399', bg: 'rgba(16,185,129,0.15)', border: 'rgba(16,185,129,0.4)', pulse: true },
+    private: { label: 'PRIVATE APP', color: '#a5b4fc', bg: 'rgba(99,102,241,0.15)', border: 'rgba(99,102,241,0.4)', Icon: Lock },
+    code: { label: 'SOURCE CODE', color: '#cbd5e1', bg: 'rgba(148,163,184,0.15)', border: 'rgba(148,163,184,0.35)', Icon: Code2 },
+};
+
+const StatusPill = ({ status }) => {
+    const s = STATUS[status];
+    return (
+        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[0.68rem] font-semibold tracking-wide whitespace-nowrap"
+            style={{ background: s.bg, color: s.color, border: `1px solid ${s.border}`, backdropFilter: 'blur(6px)' }}>
+            {s.pulse && (
+                <span className="relative flex h-2 w-2">
+                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
+                    <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-400" />
+                </span>
+            )}
+            {s.Icon && <s.Icon size={11} />}
+            {s.label}
+        </span>
+    );
+};
+
+const LinkButtons = ({ project, size = 'md' }) => {
+    const pad = size === 'sm' ? 'px-3 py-1.5 text-xs' : 'px-5 py-2.5 text-sm';
+    return (
+        <div className="flex flex-wrap items-center gap-3">
+            {project.live && (
+                <a href={project.live} target="_blank" rel="noopener noreferrer"
+                    className={`inline-flex items-center gap-2 ${pad} rounded-xl font-semibold text-white transition-all hover:scale-105`}
+                    style={{ background: `linear-gradient(135deg, ${project.accent}, ${project.accent}aa)`, boxShadow: `0 6px 20px ${project.accent}40` }}>
+                    <ExternalLink size={size === 'sm' ? 12 : 15} /> Live Demo
+                </a>
+            )}
+            {project.github && (
+                <a href={project.github} target="_blank" rel="noopener noreferrer"
+                    className={`inline-flex items-center gap-2 ${pad} rounded-xl font-semibold border transition-all hover:scale-105`}
+                    style={{ borderColor: `${project.accent}55`, color: project.accent, background: `${project.accent}12` }}>
+                    <Github size={size === 'sm' ? 13 : 15} /> Code
+                </a>
+            )}
         </div>
+    );
+};
 
-        {/* Content */}
-        <div className="p-6 flex flex-col flex-grow">
-            <h3 className="text-xl font-bold font-display mb-3 transition-colors"
-                style={{ color: 'var(--text-primary)' }}
-                onMouseEnter={e => e.currentTarget.style.color = project.accent}
-                onMouseLeave={e => e.currentTarget.style.color = 'var(--text-primary)'}
-            >
-                {project.title}
-            </h3>
-
-            <p className="text-sm leading-relaxed flex-grow mb-5" style={{ color: 'var(--text-secondary)' }}>
-                {project.desc}
-            </p>
-
-            {/* Tech badges */}
-            <div className="flex flex-wrap gap-2 mb-5">
-                {project.tags.map((tag, i) => (
-                    <motion.span
-                        key={i}
-                        initial={{ opacity: 0, scale: 0.8 }}
-                        whileInView={{ opacity: 1, scale: 1 }}
-                        transition={{ delay: index * 0.1 + i * 0.05 }}
-                        viewport={{ once: true }}
-                        className={`neon-badge ${tag.cls}`}
-                    >
-                        {tag.label}
-                    </motion.span>
-                ))}
-            </div>
-
-            {/* Action buttons */}
-            <div className="flex items-center gap-3 mt-auto">
-                {project.github && (
-                    <a
-                        href={project.github}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold border transition-all hover:scale-105"
-                        style={{
-                            borderColor: `${project.accent}40`,
-                            color: project.accent,
-                            background: `${project.accent}10`,
-                        }}
-                        onMouseEnter={e => {
-                            e.currentTarget.style.background = `${project.accent}25`;
-                            e.currentTarget.style.boxShadow = `0 0 15px ${project.accent}30`;
-                        }}
-                        onMouseLeave={e => {
-                            e.currentTarget.style.background = `${project.accent}10`;
-                            e.currentTarget.style.boxShadow = 'none';
-                        }}
-                    >
-                        <Github size={15} />
-                        Source Code
-                    </a>
-                )}
-                {project.live ? (
-                    <a
-                        href={project.live}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold border transition-all hover:scale-105"
-                        style={{
-                            borderColor: `${project.accent}80`,
-                            color: '#ffffff',
-                            background: `linear-gradient(135deg, ${project.accent}40, ${project.accent}20)`,
-                        }}
-                        onMouseEnter={e => {
-                            e.currentTarget.style.boxShadow = `0 0 20px ${project.accent}50`;
-                        }}
-                        onMouseLeave={e => {
-                            e.currentTarget.style.boxShadow = 'none';
-                        }}
-                    >
-                        <ExternalLink size={14} />
-                        Live Demo
-                    </a>
-                ) : (
-                    <button
-                        disabled
-                        className="flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold border transition-all cursor-not-allowed opacity-45"
-                        style={{
-                            borderColor: 'var(--border-color)',
-                            color: 'var(--text-secondary)',
-                        }}
-                        title="Live demo coming soon"
-                    >
-                        <ExternalLink size={14} />
-                        Live Demo
-                    </button>
-                )}
-            </div>
+/* Screenshot framed as a browser window */
+const BrowserFrame = ({ project }) => (
+    <div className="relative overflow-hidden rounded-xl border shadow-2xl" style={{ borderColor: 'var(--border-color)', background: '#0b0b14' }}>
+        <div className="flex items-center gap-1.5 px-3 py-2 border-b" style={{ borderColor: 'var(--border-color)', background: 'rgba(255,255,255,0.03)' }}>
+            <span className="w-2.5 h-2.5 rounded-full bg-[#ff5f57]" />
+            <span className="w-2.5 h-2.5 rounded-full bg-[#febc2e]" />
+            <span className="w-2.5 h-2.5 rounded-full bg-[#28c840]" />
+            <span className="ml-3 flex-1 truncate text-[0.65rem] px-2 py-0.5 rounded-md font-mono"
+                style={{ background: 'rgba(255,255,255,0.05)', color: 'var(--text-secondary)' }}>
+                {project.live.replace('https://', '')}
+            </span>
         </div>
-    </motion.div>
+        <div className="relative overflow-hidden aspect-[16/10]">
+            <img src={project.image} alt={`${project.title} screenshot`} loading="lazy"
+                className="w-full h-full object-cover object-top transition-transform duration-700 group-hover:scale-105" />
+            <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-500"
+                style={{ background: `linear-gradient(to top, ${project.accent}35, transparent 60%)` }} />
+            <div className="absolute top-3 right-3"><StatusPill status={project.status} /></div>
+        </div>
+    </div>
+);
+
+const FeaturedCard = ({ project, index }) => {
+    const flip = index % 2 === 1;
+    return (
+        <motion.article
+            initial={{ opacity: 0, y: 40 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: '-80px' }}
+            transition={{ duration: 0.6 }}
+            className="group glass-card rounded-3xl border p-5 md:p-8 grid lg:grid-cols-2 gap-8 items-center"
+            style={{ borderColor: `${project.accent}35`, boxShadow: `0 0 60px ${project.accent}10` }}>
+            <a href={project.live} target="_blank" rel="noopener noreferrer" aria-label={`Open ${project.title}`}
+                className={flip ? 'lg:order-2' : ''}>
+                <BrowserFrame project={project} />
+            </a>
+            <div className="flex flex-col gap-4 min-w-0">
+                <span className="text-xs font-bold tracking-widest uppercase" style={{ color: project.accent }}>
+                    0{index + 1} · Featured
+                </span>
+                <div>
+                    <h3 className="text-3xl md:text-4xl font-bold font-display" style={{ color: 'var(--text-primary)' }}>{project.title}</h3>
+                    <p className="mt-1 font-medium" style={{ color: project.accent }}>{project.tagline}</p>
+                </div>
+                <p className="leading-relaxed" style={{ color: 'var(--text-secondary)' }}>{project.desc}</p>
+                <ul className="space-y-2">
+                    {project.highlights.map(h => (
+                        <li key={h} className="flex gap-2 text-sm" style={{ color: 'var(--text-secondary)' }}>
+                            <CheckCircle2 size={16} className="shrink-0 mt-0.5" style={{ color: project.accent }} /> {h}
+                        </li>
+                    ))}
+                </ul>
+                <div className="flex flex-wrap gap-2">{project.tags.map(t => <Tag key={t} label={t} />)}</div>
+
+                {/* How to try it — removes friction for recruiters */}
+                {project.demo ? (
+                    <div className="flex items-start gap-3 p-3 rounded-xl border text-sm"
+                        style={{ borderColor: `${project.accent}40`, background: `${project.accent}0d`, color: 'var(--text-secondary)' }}>
+                        <KeyRound size={16} className="shrink-0 mt-0.5" style={{ color: project.accent }} />
+                        <span>
+                            <b style={{ color: 'var(--text-primary)' }}>Demo login</b> — username{' '}
+                            <code className="font-mono" style={{ color: project.accent }}>{project.demo.username}</code>, password{' '}
+                            <code className="font-mono" style={{ color: project.accent }}>{project.demo.password}</code>
+                        </span>
+                    </div>
+                ) : project.access && (
+                    <div className="flex items-start gap-3 p-3 rounded-xl border text-sm"
+                        style={{ borderColor: `${project.accent}40`, background: `${project.accent}0d`, color: 'var(--text-secondary)' }}>
+                        <MousePointerClick size={16} className="shrink-0 mt-0.5" style={{ color: project.accent }} />
+                        <span>{project.access}</span>
+                    </div>
+                )}
+
+                <LinkButtons project={project} />
+            </div>
+        </motion.article>
+    );
+};
+
+const MoreCard = ({ project, index }) => (
+    <motion.article
+        initial={{ opacity: 0, y: 24 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }}
+        transition={{ delay: index * 0.06, duration: 0.4 }}
+        className="glass-card rounded-2xl border p-5 flex flex-col gap-3 h-full transition-all duration-300 hover:-translate-y-1"
+        style={{ borderColor: 'var(--border-color)', borderTop: `2px solid ${project.accent}` }}>
+        <div className="flex items-start justify-between gap-3">
+            <h4 className="text-lg font-bold font-display" style={{ color: 'var(--text-primary)' }}>{project.title}</h4>
+            <StatusPill status={project.status} />
+        </div>
+        <p className="text-sm leading-relaxed flex-grow" style={{ color: 'var(--text-secondary)' }}>{project.desc}</p>
+        <div className="flex flex-wrap gap-2">{project.tags.map(t => <Tag key={t} label={t} />)}</div>
+        <LinkButtons project={project} size="sm" />
+    </motion.article>
 );
 
 const Portfolio = () => {
-    return (
-        <section id="portfolio" className="py-24 px-6 max-w-7xl mx-auto">
-            {/* Background glow */}
-            <div className="absolute left-1/2 -translate-x-1/2 w-[600px] h-[300px] bg-purple-600/5 rounded-full blur-[100px] pointer-events-none" />
+    const techCount = new Set(allProjects.flatMap(p => p.tags)).size;
 
-            <motion.div
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                className="text-center mb-16 relative"
-            >
+    return (
+        <section id="portfolio" className="py-24 px-6 max-w-7xl mx-auto relative">
+            <div className="absolute left-1/2 -translate-x-1/2 w-[600px] max-w-full h-[300px] bg-purple-600/5 rounded-full blur-[100px] pointer-events-none" />
+
+            <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} className="text-center mb-10 relative">
                 <p className="text-sm font-semibold tracking-widest uppercase mb-2" style={{ color: '#a855f7' }}>✦ My Work</p>
                 <h2 className="text-5xl md:text-6xl font-bold font-display mb-6" style={{ color: 'var(--text-primary)' }}>
-                    Digital <span className="text-gradient">Showcase</span>
+                    Shipped & <span className="text-gradient">Live</span>
                 </h2>
                 <p className="max-w-2xl mx-auto text-lg" style={{ color: 'var(--text-secondary)' }}>
-                    A curated selection of immersive web experiences and powerful applications.
+                    Real products you can open and try in under a minute — each card tells you exactly how.
                 </p>
             </motion.div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-                {projects.map((project, index) => (
-                    <ProjectCard key={project.id} project={project} index={index} />
+            <div className="grid grid-cols-3 gap-3 max-w-xl mx-auto mb-14">
+                {[[allProjects.length, 'Projects'], [liveCount, 'Live apps'], [`${techCount}+`, 'Technologies']].map(([n, l]) => (
+                    <div key={l} className="glass-card rounded-2xl border py-4 text-center" style={{ borderColor: 'var(--border-color)' }}>
+                        <div className="text-2xl md:text-3xl font-bold font-display text-gradient">{n}</div>
+                        <div className="text-xs uppercase tracking-wider mt-1" style={{ color: 'var(--text-secondary)' }}>{l}</div>
+                    </div>
                 ))}
             </div>
 
-            {/* CTA to GitHub */}
-            <motion.div
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                className="text-center mt-14"
-            >
-                <a
-                    href="https://github.com/Daminimore9021"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-3 px-8 py-4 rounded-full font-bold border transition-all hover:scale-105"
-                    style={{
-                        borderColor: 'rgba(168, 85, 247, 0.4)',
-                        color: '#a855f7',
-                        background: 'rgba(168, 85, 247, 0.08)',
-                    }}
-                    onMouseEnter={e => e.currentTarget.style.boxShadow = '0 0 25px rgba(168, 85, 247, 0.3)'}
-                    onMouseLeave={e => e.currentTarget.style.boxShadow = 'none'}
-                >
-                    <Github size={18} />
-                    View All on GitHub
-                </a>
-            </motion.div>
+            <div className="flex flex-col gap-10">
+                {featured.map((p, i) => <FeaturedCard key={p.id} project={p} index={i} />)}
+            </div>
+
+            <div className="mt-20">
+                <div className="flex items-center gap-3 mb-8">
+                    <Sparkles size={18} style={{ color: '#00f0ff' }} />
+                    <h3 className="text-2xl md:text-3xl font-bold font-display" style={{ color: 'var(--text-primary)' }}>More projects</h3>
+                    <div className="flex-1 h-px" style={{ background: 'linear-gradient(to right, var(--border-color), transparent)' }} />
+                </div>
+                <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
+                    {more.map((p, i) => <MoreCard key={p.id} project={p} index={i} />)}
+                    <a href="https://github.com/Daminimore9021" target="_blank" rel="noopener noreferrer"
+                        className="rounded-2xl border border-dashed p-5 flex flex-col items-center justify-center gap-2 text-center transition-all hover:scale-[1.02]"
+                        style={{ borderColor: 'rgba(168,85,247,0.4)', color: '#a855f7', background: 'rgba(168,85,247,0.05)' }}>
+                        <Github size={26} />
+                        <span className="font-bold">View all on GitHub</span>
+                        <span className="text-xs" style={{ color: 'var(--text-secondary)' }}>github.com/Daminimore9021</span>
+                    </a>
+                </div>
+            </div>
         </section>
     );
 };

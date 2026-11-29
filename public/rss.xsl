@@ -96,7 +96,7 @@
           <p class="subtitle"><xsl:value-of select="rss/channel/description"/></p>
         </div>
         <div class="info-box">
-          <strong>📰 RSS Feed Reader Active:</strong> This page is an XML feed designed for RSS readers. Copy this URL (<code>https://damini-portfolio-xi.vercel.app/rss.xml</code>) and paste it into feed readers like Feedly, NetNewsWire, or Inoreader to subscribe to new blog articles automatically!
+          <strong>📰 RSS Feed Reader Active:</strong> This page is an XML feed designed for RSS readers. Copy this URL (<code>https://damini-portfolio-main.vercel.app/rss.xml</code>) and paste it into feed readers like Feedly, NetNewsWire, or Inoreader to subscribe to new blog articles automatically!
         </div>
         <xsl:for-each select="rss/channel/item">
           <div class="item">

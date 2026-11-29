@@ -23,7 +23,14 @@ const BlogList = lazy(() => import('./pages/BlogList'));
 const BlogPost = lazy(() => import('./pages/BlogPost'));
 
 function App() {
-  const [introComplete, setIntroComplete] = useState(false);
+  // Play the avatar intro once per browser session, so returning visitors land straight on the content
+  const [introComplete, setIntroComplete] = useState(() => {
+    try { return sessionStorage.getItem('introSeen') === '1'; } catch { return false; }
+  });
+  const finishIntro = () => {
+    try { sessionStorage.setItem('introSeen', '1'); } catch { /* storage unavailable */ }
+    setIntroComplete(true);
+  };
   const [showResume, setShowResume] = useState(false);
 
   return (
@@ -45,7 +52,7 @@ function App() {
         <div style={{ background: '#0f0f1a', minHeight: '100vh' }}>
           <BackgroundAnimation />
           {!introComplete && (
-            <AvatarIntro onComplete={() => setIntroComplete(true)} />
+            <AvatarIntro onComplete={finishIntro} />
           )}
           <motion.div
             initial={{ opacity: 0 }}

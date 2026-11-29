@@ -52,12 +52,12 @@ const Navbar = ({ onResumeClick }) => {
                 }`}
         >
             <div className="max-w-7xl mx-auto px-6 flex justify-between items-center">
-                <a href="#" className="text-2xl font-bold font-display tracking-wider text-gradient">
+                <a href="#" className="whitespace-nowrap text-xl xl:text-2xl font-bold font-display tracking-wider text-gradient">
                     DAMINI DIMENSION
                 </a>
 
                 {/* Desktop Menu */}
-                <div className="hidden md:flex items-center gap-8">
+                <div className="hidden lg:flex items-center gap-5 xl:gap-8">
                     {navLinks.map((link) => (
                         <a
                             key={link.name}
@@ -98,7 +98,7 @@ const Navbar = ({ onResumeClick }) => {
                     </button>
                     <a
                         href="#contact"
-                        className="px-6 py-2.5 rounded-full text-white font-semibold text-sm transition-all"
+                        className="whitespace-nowrap px-6 py-2.5 rounded-full text-white font-semibold text-sm transition-all"
                         style={{
                             background: 'linear-gradient(135deg, #00f0ff, #a855f7)',
                             boxShadow: '0 0 18px rgba(0, 240, 255, 0.25)',
@@ -111,7 +111,7 @@ const Navbar = ({ onResumeClick }) => {
                 </div>
 
                 {/* Mobile Toggle */}
-                <div className="md:hidden flex items-center gap-4">
+                <div className="lg:hidden flex items-center gap-4">
                     <button
                         onClick={toggleTheme}
                         style={{ color: 'var(--text-primary)' }}
@@ -134,7 +134,7 @@ const Navbar = ({ onResumeClick }) => {
                         initial={{ opacity: 0, height: 0 }}
                         animate={{ opacity: 1, height: 'auto' }}
                         exit={{ opacity: 0, height: 0 }}
-                        className="md:hidden glass border-b border-white/10 overflow-hidden"
+                        className="lg:hidden glass border-b border-white/10 overflow-hidden"
                     >
                         <div className="flex flex-col p-6 gap-4">
                             {navLinks.map((link) => (

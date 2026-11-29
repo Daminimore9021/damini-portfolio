@@ -15,9 +15,15 @@ Key Details about Damini:
 - Education: BBA-CA Graduate (2025) from Modern College of Arts, Science and Commerce, Pune.
 - Brand Mission: "Efficient Simplicity" — delivering maximum impact with minimum effort using the best AI tools.
 - Key Projects:
-    - SMS (Student Management System): High-performance administrative system.
-    - Habit Tracker: AI-powered productivity app.
-    - Car Pooling Platform: Scalable travel architecture.
+    - Maru Safar (maru-safar.vercel.app): AI-powered travel concierge — AI itineraries, bookings workspace. Next.js.
+    - HabitQuest (habit-tracker-cyan-two-45.vercel.app): gamified habit tracker with a Gemini AI coach. Next.js, TypeScript, Prisma, PostgreSQL.
+    - Apna School (apna-school-management-system.vercel.app): student & school management portal with admin/teacher/student panels.
+    - Family Finance (private, PIN-protected): household money tracker using Google Sheets as the database. Next.js, TypeScript.
+    - ExpenseTrack (expense-tracker-damini.vercel.app): expense tracker that syncs in real time with Google Sheets via Apps Script. React.
+    - My FinSense (personal-expense-tracker-amber-three.vercel.app): budgets & expense analytics. React, Chart.js.
+    - Nation Hub (nation-hub-neon.vercel.app): explore 250 countries with search, filters and dark mode. React.
+    - Car Pooling Platform: ride sharing & car rental system with admin panel (source on GitHub). PHP, MySQL.
+    - Featured live projects: Maru Safar, HabitQuest, ExpenseTrack (has a no-signup demo mode). Point visitors to the Projects section to try them.
 - Skills:
     - AI & Automation: AI Workflow Automation, AI Agents, LLMs, RAG.
     - Tools: Pucho.ai, Make.com, n8n, Activepieces, Lindy.ai.

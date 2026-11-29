@@ -24,35 +24,11 @@ const InteractiveStarRating = ({ rating, onChange }) => (
     </div>
 );
 
-const MOCK_FEEDBACKS = [
-    {
-        id: 'mock-1',
-        name: 'Sarah Jenkins',
-        role: 'Tech Lead at InnovateSoft',
-        message: 'Damini is an exceptional developer who brings both technical expertise and creative design to the table. The portfolio and dashboard interfaces she built exceeded our expectations.',
-        rating: 5,
-        date: '2026-05-28',
-        created_at: '2026-05-28T12:00:00.000Z'
-    },
-    {
-        id: 'mock-2',
-        name: 'Rajesh Kumar',
-        role: 'Founder & CEO',
-        message: 'Working with Damini was a seamless experience. She understood our requirements perfectly, communicated proactively, and delivered high-quality React components on time.',
-        rating: 5,
-        date: '2026-05-25',
-        created_at: '2026-05-25T14:30:00.000Z'
-    },
-    {
-        id: 'mock-3',
-        name: 'Emily Davis',
-        role: 'Product Manager',
-        message: 'The animations and responsiveness of the user interface she designed are outstanding. Highly recommended for any frontend development project!',
-        rating: 5,
-        date: '2026-05-22',
-        created_at: '2026-05-22T09:15:00.000Z'
-    }
-];
+// Backend returns ISO timestamps; show them as "31 May 2026"
+const formatDate = (value) => {
+    const d = new Date(value);
+    return Number.isNaN(d.getTime()) ? value : d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
+};
 
 const getOfflineFeedbacks = () => {
     try {
@@ -96,15 +72,13 @@ const Feedback = () => {
     const handleDelete = async (id) => {
         if (!window.confirm("Are you sure you want to delete this feedback?")) return;
         
-        if (id.toString().startsWith('mock-') || id.toString().startsWith('offline-')) {
-            if (id.toString().startsWith('offline-')) {
-                try {
-                    const current = getOfflineFeedbacks();
-                    const updated = current.filter(fb => fb.id !== id);
-                    localStorage.setItem('offline_feedbacks', JSON.stringify(updated));
-                } catch (e) {
-                    console.error('Error updating offline feedbacks', e);
-                }
+        if (id.toString().startsWith('offline-')) {
+            try {
+                const current = getOfflineFeedbacks();
+                const updated = current.filter(fb => fb.id !== id);
+                localStorage.setItem('offline_feedbacks', JSON.stringify(updated));
+            } catch (e) {
+                console.error('Error updating offline feedbacks', e);
             }
             setFeedbacks(prev => prev.filter(fb => fb.id !== id));
             setStatus('Feedback deleted locally!');
@@ -162,7 +136,7 @@ const Feedback = () => {
             if (res.success && res.data) {
                 setFeedbacks([...localOffline, ...res.data]);
             } else {
-                setFeedbacks([...localOffline, ...MOCK_FEEDBACKS]);
+                setFeedbacks(localOffline);
             }
         };
 
@@ -262,7 +236,7 @@ const Feedback = () => {
                         Wall of <span className="text-gradient">Love</span>
                     </h2>
                     <p className="max-w-2xl mx-auto text-lg" style={{ color: 'var(--text-secondary)' }}>
-                        Honest words from people I've had the pleasure of working with.
+                        Worked with me, interviewed me, or tried one of my projects? I'd love to hear what you think.
                     </p>
                 </motion.div>
             </div>
@@ -415,7 +389,7 @@ const Feedback = () => {
                                         <h4 className="font-bold text-sm flex items-center gap-2" style={{ color: 'var(--text-primary)' }}>
                                             {fb.name}
                                             <span className="w-1 h-1 rounded-full" style={{ backgroundColor: '#00f0ff' }} />
-                                            <span className="text-[10px] uppercase tracking-wider font-normal opacity-40">{fb.date}</span>
+                                            <span className="text-[10px] uppercase tracking-wider font-normal opacity-40">{formatDate(fb.date)}</span>
                                         </h4>
                                         <p className="text-xs mt-0.5" style={{ color: 'var(--text-secondary)' }}>{fb.role}</p>
                                     </div>
@@ -425,9 +399,9 @@ const Feedback = () => {
                     </AnimatePresence>
 
                     {feedbacks.length === 0 && (
-                        <div className="text-center py-20 opacity-30">
+                        <div className="text-center py-20 opacity-60">
                             <MessageCircle className="mx-auto mb-4" size={48} />
-                            <p style={{ color: 'var(--text-secondary)' }}>No feedbacks yet. Be the first!</p>
+                            <p style={{ color: 'var(--text-secondary)' }}>No reviews yet — yours could be the first.</p>
                         </div>
                     )}
                 </div>
